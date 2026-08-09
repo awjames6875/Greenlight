@@ -118,7 +118,94 @@ evidence for each. No prescriptive language appeared in the output.
 
 ## Case 2 — Coordinator reports no notification
 
-**Result: pending**
+**Result: correct**
+
+### Case file provided
+
+```
+Symptom: The intake coordinator says he never got the booking notification.
+
+Workflow execution log: All steps Executed.
+Notification step: internal email, recipient list has his address.
+His inbox: the email is there, received 90 seconds after booking.
+Voice-platform log: populated, call completed fine.
+
+Note: He was watching his phone for a text message.
+```
+
+### Expected diagnosis
+
+Nothing is broken. The internal email notification was sent, delivered, and
+received 90 seconds after the booking. The coordinator was watching for an SMS
+that was never part of the configuration.
+
+### Greenlight output — verbatim
+
+```
+CASE
+The intake coordinator reports he never received the booking notification.
+
+EVIDENCE REVIEWED
+Workflow execution log (all steps executed), notification step configuration
+(internal email, recipient list containing his address), the coordinator's inbox,
+voice-platform log status (populated, call completed), and the note that he was
+watching his phone for a text message.
+
+PRIMARY CAUSE
+Nothing is broken — the expectation was wrong. [confirmed pattern]
+What was expected: a booking notification arriving as an SMS on his phone.
+What the system actually did: sent the internal email notification it was
+configured to send, which arrived in his inbox 90 seconds after the booking.
+
+REASONING
+The reported symptom is itself the thing under test, not evidence — one documented
+incident in this family had a symptom that did not exist, so the first fork is
+whether the notification actually failed to arrive.
+
+The evidence gate is satisfied: the voice-platform log status is stated and
+populated, so nothing upstream in the CRM silently swallowed the sequence, and the
+booking event that should trigger the notification really occurred.
+
+The green "Executed" statuses are set aside as claims, not proof — an executed
+notification step can still have an empty recipient list. The deciding evidence is
+downstream of every status screen: the email is physically present in his inbox,
+timestamped 90 seconds after the booking. Delivery is confirmed by the outcome
+itself, not by the platform's report of it.
+
+With delivery confirmed, the remaining fork is expectation versus configuration.
+The step is configured as an internal email. He was watching his phone for a text
+message. The notification was sent, delivered, and received on the channel it was
+built for — the failure exists only in the channel he was watching. This matches
+the documented false positive in this family (Family 3, cause 6).
+
+RULED OUT
+- Empty assigned-user email template — the email arrived in his inbox; an empty or
+  broken template does not produce a delivered notification.
+- Wrong notification object edited (unconfirmed vs. confirmed booking) — the
+  notification tied to this booking fired and arrived 90 seconds after it; the
+  correct object sent.
+- Public send-email action going to the lead instead — the step is an internal
+  email with his address on the recipient list, and it landed in his inbox, not
+  the lead's.
+- Recipient list silently empty — the case file states his address is on the list,
+  and the delivered email confirms it resolved.
+- Branch step placed above the field it reads — a mis-ordered branch prevents the
+  send entirely; this notification was sent and delivered.
+
+CONFIDENCE
+High — the email present in the coordinator's inbox, timestamped 90 seconds after
+the booking, proves the notification was delivered; the only mismatch is the
+channel he was watching.
+```
+
+### Assessment
+
+Correct — and the harder pass of the two cases. Rather than manufacturing a
+cause, it opened by questioning whether the reported symptom had occurred at
+all, matched the result explicitly to the documented false positive in
+Family 3 (cause 6), and still ruled out five plausible alternatives with
+specific evidence before concluding nothing was broken. No prescriptive
+language anywhere in the output.
 
 ---
 
